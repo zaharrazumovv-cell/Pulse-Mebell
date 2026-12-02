@@ -10,3 +10,12 @@
 }
 
 .pm-admin input { display: block; width: min(100%, 24rem); padding: .65rem; margin-top: .35rem; }
+
+.pm-process { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:clamp(1rem,3vw,3rem); padding:0; list-style:none; }
+.pm-process li { padding-top:1rem; border-top:1px solid currentColor; }
+.pm-process h3 { margin:0; font-size:1.35rem; }
+.pm-process p { max-width:32ch; }
+.pm :focus-visible { outline:3px solid currentColor; outline-offset:3px; }
+.pm [hidden] { display:none !important; }
+.pm-admin article { overflow-wrap:anywhere; }
+.pm button:disabled { opacity:.65; cursor:wait; }

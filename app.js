@@ -48,6 +48,7 @@ function mountPulse(root) {
   }
   submit.disabled = true;
   el('[data-back]').disabled = true;
+  submit.textContent = 'Отправляем…';
   try {
    await request('/rest/v1/pulse_mebel_requests', {
     method: 'POST',
@@ -64,6 +65,7 @@ function mountPulse(root) {
   } finally {
    submit.disabled = false;
    el('[data-back]').disabled = false;
+   submit.textContent = 'Отправить заявку';
   }
  }, opts);
  render();
@@ -80,6 +82,7 @@ async function request(path, options = {}, token) {
 }
 
 function mountAdmin(form) {
+ let activeToken;
  const status = document.querySelector('[data-admin-status]');
  const container = document.querySelector('[data-requests]');
  const logout = document.querySelector('[data-admin-logout]');
@@ -113,6 +116,7 @@ function mountAdmin(form) {
     container.append(article);
    }
    status.textContent = records.length ? 'Показано заявок: ' + records.length : 'Заявок пока нет.';
+   activeToken = token;
    form.hidden = true;
    logout.hidden = false;
   } catch (error) {
@@ -122,12 +126,18 @@ function mountAdmin(form) {
    submit.disabled = false;
   }
  });
- logout.addEventListener('click', () => {
+ logout.addEventListener('click', async () => {
+  const token = activeToken;
+  activeToken = undefined;
   container.replaceChildren();
   form.hidden = false;
   logout.hidden = true;
   status.textContent = 'Вы вышли.';
   form.elements.email.focus();
+  submit.disabled = true;
+  try { await request('/auth/v1/logout?scope=local', {method:'POST'}, token); }
+  catch { status.textContent = 'Список закрыт. Сервер не подтвердил завершение сеанса.'; }
+  finally { submit.disabled = false; }
  });
 }
 
