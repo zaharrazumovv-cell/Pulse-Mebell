@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pulse Mebel — мебель на заказ в Минске.">
+  <title>Заявки Pulse Mebel · Pulse Mebel</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body class="pm">
+<header class="pm-head"><a class="pm-logo" href="./index.html">PULSE_MEBEL</a><nav aria-label="Навигация"><a href="./index.html">На сайт</a></nav></header>
+<main class="pm-admin">
+  <h1>Заявки Pulse Mebel</h1>
+  <p>Вход для администраторов Pulse Mebel.</p>
+  <form data-admin-login>
+    <p><label>Почта <input type="email" name="email" autocomplete="username" required></label></p>
+    <p><label>Пароль <input type="password" name="password" autocomplete="current-password" required></label></p>
+    <button type="submit">Войти</button>
+  </form>
+  <button type="button" data-admin-logout hidden>Выйти</button>
+  <p data-admin-status role="status"></p>
+  <div data-requests></div>
+</main>
+</body>
+</html>
