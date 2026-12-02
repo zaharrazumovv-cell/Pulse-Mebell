@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS public.pulse_mebel_requests (
     email text NOT NULL CHECK (char_length(email) BETWEEN 3 AND 120 AND position('@' IN email) > 1),
     created_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE INDEX IF NOT EXISTS pulse_mebel_requests_created_at_idx ON public.pulse_mebel_requests (created_at DESC);
 ALTER TABLE public.pulse_mebel_requests ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.pulse_mebel_requests FROM PUBLIC, anon, authenticated;
 GRANT INSERT (room, item, phone, email) ON TABLE public.pulse_mebel_requests TO anon;
