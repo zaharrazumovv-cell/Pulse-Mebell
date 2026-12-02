@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="PULSE_MEBEL — кухни, встроенные шкафы и мебель для гостиных и спален на заказ в Минске.">
-<meta name="pulse-requests-endpoint" content="https://keehqeendyxsanckhbtc.supabase.co/rest/v1/pulse_mebel_requests">
+<meta name="pulse-requests-endpoint" content="https://keehqeendyxsanckhbtc.supabase.co/functions/v1/pulse-leads">
 <meta name="theme-color" content="#111211">
 <title>PULSE_MEBEL — мебель на заказ в Минске</title>
 <style>
@@ -462,6 +462,8 @@
   let item = '';
   let step = 0;
   let sending = false;
+  let pendingRequest;
+  const requestId = () => globalThis.crypto?.randomUUID?.() || ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c => (c ^ globalThis.crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
 
   document.querySelectorAll('[data-project]').forEach(button => button.addEventListener('click', () => {
     projectButton = button;
@@ -486,6 +488,7 @@
     item = '';
     step = initialRoom ? 1 : 0;
     form.reset();
+    pendingRequest = undefined;
     form.elements.phone.setCustomValidity('');
     quiz.showModal();
     renderQuiz();
@@ -520,12 +523,12 @@
     question.focus({preventScroll:true});
   }
 
-  function completeQuiz(sent) {
+  function completeQuiz(sent, number) {
     form.reset();
     contacts.hidden = quizBack.hidden = quizSend.hidden = true;
     quizDone.hidden = false;
     byId('quiz-count').textContent = 'Подбор мебели';
-    question.textContent = sent ? 'Заявка отправлена' : 'Подбор завершён';
+    question.textContent = sent ? 'Заявка №' + number + ' принята' : 'Подбор завершён';
     byId('quiz-description').textContent = room + ' · ' + item;
     feedback.hidden = false;
     feedback.textContent = sent ? 'Менеджер свяжется с вами, чтобы уточнить детали и согласовать замер.' : 'В режиме предпросмотра контакты не отправлены.';
@@ -553,10 +556,27 @@
     }
     if (!endpoint) { completeQuiz(false); return; }
     sending = quizBack.disabled = quizSend.disabled = true;
+    feedback.hidden = false;
+    feedback.textContent = 'Отправляем заявку…';
     try {
-      const response = await fetch(endpoint, {method:'POST',headers:{'Content-Type':'application/json', apikey:'sb_publishable_nGIMG0Vbf50FCT15Vx0jOw_MjHEr8J4', Prefer:'return=minimal'},body:JSON.stringify({phone,email,room,item})});
-      if (!response.ok) throw new Error('Request rejected');
-      completeQuiz(true);
+      const payload = {kind:'selection',phone,email,room,item};
+      const fingerprint = JSON.stringify(payload);
+      if (pendingRequest?.fingerprint !== fingerprint) pendingRequest = {fingerprint,id:requestId()};
+      const response = await fetch(endpoint, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,request_id:pendingRequest.id}),signal:AbortSignal.timeout(12000)});
+      if (response.status === 429) {
+        feedback.hidden = false;
+        feedback.textContent = 'Слишком много попыток. Попробуйте через минуту.';
+        return;
+      }
+      if (!response.ok) {
+        feedback.textContent = response.status === 400
+          ? 'Проверьте телефон и электронную почту и повторите отправку.'
+          : 'Сервис заявок временно недоступен. Контакты остались в форме. Попробуйте ещё раз.';
+        return;
+      }
+      const {number} = await response.json();
+      if (!Number.isSafeInteger(number) || number < 1) throw new Error('Missing request number');
+      completeQuiz(true, number);
     } catch {
       feedback.hidden = false;
       feedback.textContent = 'Не удалось отправить заявку. Попробуйте ещё раз.';
