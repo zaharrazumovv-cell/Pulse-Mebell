@@ -1,4 +1,4 @@
-const SUPABASE_URL = 'https://keehqeendyxsanckhbtc.supabase.co/rest/v1/';
+const SUPABASE_URL = 'https://keehqeendyxsanckhbtc.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_nGIMG0Vbf50FCT15Vx0jOw_MjHEr8J4';
 
 function mountPulse(root) {
